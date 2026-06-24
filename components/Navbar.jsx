@@ -1,0 +1,280 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+
+const solutionsItems = [
+  {
+    title: "Track",
+    description: "Real-time visibility on every shipment",
+    href: "#solutions",
+  },
+  {
+    title: "Ship",
+    description: "Book across 200+ carriers worldwide",
+    href: "#solutions",
+  },
+  {
+    title: "Route",
+    description: "AI-powered routing optimization",
+    href: "#solutions",
+  },
+  {
+    title: "Deliver",
+    description: "Last-mile delivery at scale",
+    href: "#solutions",
+  },
+];
+
+const industriesItems = [
+  {
+    title: "E-commerce",
+    description: "Scale globally with smart routing",
+    href: "#industries",
+  },
+  {
+    title: "Manufacturing",
+    description: "Optimize your supply chain",
+    href: "#industries",
+  },
+  {
+    title: "Retail & FMCG",
+    description: "Last-mile at any scale",
+    href: "#industries",
+  },
+];
+
+const companyItems = [
+  {
+    title: "About",
+    description: "Learn more about Routiq",
+    href: "#",
+  },
+  {
+    title: "Careers",
+    description: "Join our team",
+    href: "#",
+  },
+];
+
+const mobileLinks = [
+  { label: "Solutions", id: "solutions" },
+  { label: "Industries", id: "industries" },
+  { label: "Company", id: null },
+  { label: "Contact", id: "contact" },
+];
+
+function LogoIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6 fill-white"
+      aria-hidden="true"
+    >
+      <path d="M4 4 L20 12 L4 20 Z" opacity="0.5" />
+      <path d="M8 6 L18 12 L8 18 Z" />
+    </svg>
+  );
+}
+
+function NavDropdown({
+  id,
+  label,
+  items,
+  activeDropdown,
+  onToggle,
+  scrollTo,
+}) {
+  const isOpen = activeDropdown === id;
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggle(id);
+        }}
+        className="text-sm text-white transition-opacity hover:opacity-70"
+      >
+        {label}
+      </button>
+
+      <div
+        className={`absolute left-0 top-full z-50 mt-3 min-w-64 rounded-xl bg-gray-900 p-4 shadow-xl transition-all duration-200 ${
+          isOpen
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-1 opacity-0"
+        }`}
+      >
+        <ul className="flex flex-col gap-1">
+          {items.map((item) => (
+            <li key={item.title}>
+              <a
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (item.href === "#") return;
+                  scrollTo(item.href.slice(1));
+                }}
+                className="block rounded-lg px-3 py-2 transition-colors hover:bg-gray-800"
+              >
+                <span className="block text-sm font-medium text-white">
+                  {item.title}
+                </span>
+                <span className="block text-xs text-gray-400">
+                  {item.description}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export default function Navbar() {
+  const [activeDropdown, setActiveDropdown] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navRef = useRef(null);
+
+  const scrollTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+    setActiveDropdown(null);
+    setMobileOpen(false);
+  };
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setActiveDropdown(null);
+      }
+    }
+
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, []);
+
+  function toggleDropdown(id) {
+    setActiveDropdown((prev) => (prev === id ? null : id));
+  }
+
+  return (
+    <div className="sticky top-0 z-50 bg-black">
+      <nav
+        ref={navRef}
+        className="relative z-50 flex items-center justify-between px-4 py-5 md:px-8"
+      >
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setMobileOpen(false);
+          }}
+          className="flex items-center gap-2"
+        >
+          <LogoIcon />
+          <span className="text-lg font-medium text-white">Routiq</span>
+        </a>
+
+        <div className="hidden items-center gap-8 md:flex">
+          <NavDropdown
+            id="solutions"
+            label="Solutions"
+            items={solutionsItems}
+            activeDropdown={activeDropdown}
+            onToggle={toggleDropdown}
+            scrollTo={scrollTo}
+          />
+          <NavDropdown
+            id="industries"
+            label="Industries"
+            items={industriesItems}
+            activeDropdown={activeDropdown}
+            onToggle={toggleDropdown}
+            scrollTo={scrollTo}
+          />
+          <NavDropdown
+            id="company"
+            label="Company"
+            items={companyItems}
+            activeDropdown={activeDropdown}
+            onToggle={toggleDropdown}
+            scrollTo={scrollTo}
+          />
+          <button
+            type="button"
+            onClick={() => scrollTo("contact")}
+            className="text-sm font-semibold text-white transition-opacity hover:opacity-70"
+          >
+            Contact
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="p-2 text-white md:hidden"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        >
+          {mobileOpen ? (
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          ) : (
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          )}
+        </button>
+      </nav>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 bg-black md:hidden">
+          {mobileLinks.map((link) => (
+            <button
+              key={link.label}
+              type="button"
+              onClick={() => {
+                if (link.id) {
+                  scrollTo(link.id);
+                } else {
+                  setMobileOpen(false);
+                }
+              }}
+              className="text-2xl font-normal text-white transition-colors hover:text-gray-400"
+            >
+              {link.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
