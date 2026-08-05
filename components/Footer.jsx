@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { openNewsModal, scrollToSection } from "@/lib/navigation";
+import Modal from "@/lib/Modal";
 
 const columns = [
   {
@@ -51,26 +52,9 @@ const columns = [
 
 function LegalModal({ title, content, onClose }) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-8 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="relative max-w-md rounded-2xl bg-zinc-900 p-8"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 text-2xl text-gray-400 transition-colors hover:text-white"
-          aria-label="Close"
-        >
-          ×
-        </button>
-        <h3 className="mb-4 pr-8 text-xl font-medium text-white">{title}</h3>
-        <p className="text-sm leading-relaxed text-gray-400">{content}</p>
-      </div>
-    </div>
+    <Modal title={title} onClose={onClose}>
+      <p className="text-sm leading-relaxed text-gray-400">{content}</p>
+    </Modal>
   );
 }
 
@@ -113,7 +97,7 @@ export default function Footer() {
               Smart Logistics
             </p>
 
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-400">
               ©2026 Routiq Technologies, Inc.
             </p>
           </div>
@@ -135,7 +119,7 @@ export default function Footer() {
                           link.external ? "noopener noreferrer" : undefined
                         }
                         onClick={(e) => handleLinkClick(e, link)}
-                        className="cursor-pointer text-sm text-gray-400 transition-colors duration-200 hover:text-white"
+                        className="inline-flex min-h-11 cursor-pointer items-center text-sm text-gray-400 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
                         {link.label}
                       </a>
@@ -149,24 +133,24 @@ export default function Footer() {
 
         <div className="border-t border-zinc-800 pt-8">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setLegalModal("terms")}
-                className="text-xs text-gray-500 transition-colors duration-200 hover:text-gray-300"
+                className="inline-flex min-h-11 items-center px-2 text-sm text-gray-400 transition-colors duration-200 hover:text-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Terms
               </button>
               <button
                 type="button"
                 onClick={() => setLegalModal("privacy")}
-                className="text-xs text-gray-500 transition-colors duration-200 hover:text-gray-300"
+                className="inline-flex min-h-11 items-center px-2 text-sm text-gray-400 transition-colors duration-200 hover:text-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Privacy
               </button>
             </div>
 
-            <p className="max-w-xl text-xs leading-relaxed text-gray-600">
+            <p className="max-w-xl text-xs leading-relaxed text-gray-400">
               Routiq provides technology infrastructure only. Logistics and
               freight services are delivered by our certified carrier partners
               under their own operating licenses.

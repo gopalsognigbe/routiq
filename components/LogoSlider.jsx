@@ -1,5 +1,7 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/lib/motion";
+
 const logos = [
   { icon: "▶", name: "Lighter" },
   { icon: "◈", name: "Fanatics" },
@@ -22,7 +24,9 @@ function LogoGroup({ ariaHidden = false }) {
           key={`${logo.name}-${i}`}
           className="mx-6 flex items-center gap-2 whitespace-nowrap opacity-90 md:mx-10"
         >
-          <span className="text-sm font-bold text-white md:text-lg">{logo.icon}</span>
+          <span className="text-sm font-bold text-white md:text-lg">
+            {logo.icon}
+          </span>
           <span className="text-sm font-bold tracking-wide text-white md:text-lg">
             {logo.name}
           </span>
@@ -33,8 +37,13 @@ function LogoGroup({ ariaHidden = false }) {
 }
 
 export default function LogoSlider() {
+  const reducedMotion = usePrefersReducedMotion();
+
   return (
-    <div className="relative mx-4 overflow-hidden py-8 md:mx-8 lg:mx-16">
+    <div
+      className="relative mx-4 overflow-hidden py-8 md:mx-8 lg:mx-16"
+      aria-label="Companies using Routiq"
+    >
       <div
         className="pointer-events-none absolute left-0 top-0 z-10 h-full w-16 md:w-24"
         style={{
@@ -51,9 +60,15 @@ export default function LogoSlider() {
         }}
       />
 
-      <div className="animate-marquee flex w-fit">
+      <div
+        className={
+          reducedMotion
+            ? "flex w-full justify-center overflow-x-auto"
+            : "animate-marquee flex w-fit"
+        }
+      >
         <LogoGroup />
-        <LogoGroup ariaHidden />
+        {!reducedMotion && <LogoGroup ariaHidden />}
       </div>
     </div>
   );

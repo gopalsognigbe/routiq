@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# impeccable local/runtime
+.impeccable/questions/
+.impeccable/init-*.json
+.impeccable/live/sessions/
+.impeccable/live/inject-journal.json
+.claude/
+.cursor/
+

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { prefersReducedMotion, useBodyScrollLock, useEscapeKey } from "@/lib/motion";
 
 const solutionsItems = [
   {
@@ -63,6 +64,9 @@ const mobileLinks = [
   { label: "Contact", id: "contact" },
 ];
 
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 function LogoIcon() {
   return (
     <svg
@@ -90,45 +94,47 @@ function NavDropdown({
     <div className="relative">
       <button
         type="button"
+        aria-expanded={isOpen}
+        aria-haspopup="true"
         onClick={(e) => {
           e.stopPropagation();
           onToggle(id);
         }}
-        className="text-sm text-white transition-opacity hover:opacity-70"
+        className={`text-sm text-white transition-opacity hover:opacity-70 ${focusRing}`}
       >
         {label}
       </button>
 
-      <div
-        className={`absolute left-0 top-full z-50 mt-3 min-w-64 rounded-xl bg-gray-900 p-4 shadow-xl transition-all duration-200 ${
-          isOpen
-            ? "pointer-events-auto translate-y-0 opacity-100"
-            : "pointer-events-none -translate-y-1 opacity-0"
-        }`}
-      >
-        <ul className="flex flex-col gap-1">
-          {items.map((item) => (
-            <li key={item.title}>
-              <a
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (item.href === "#") return;
-                  scrollTo(item.href.slice(1));
-                }}
-                className="block rounded-lg px-3 py-2 transition-colors hover:bg-gray-800"
-              >
-                <span className="block text-sm font-medium text-white">
-                  {item.title}
-                </span>
-                <span className="block text-xs text-gray-400">
-                  {item.description}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {isOpen && (
+        <div
+          className="absolute left-0 top-full z-50 mt-3 min-w-64 rounded-xl bg-gray-900 p-4 shadow-xl"
+          role="menu"
+        >
+          <ul className="flex flex-col gap-1">
+            {items.map((item) => (
+              <li key={item.title} role="none">
+                <a
+                  href={item.href}
+                  role="menuitem"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (item.href === "#") return;
+                    scrollTo(item.href.slice(1));
+                  }}
+                  className={`block rounded-lg px-3 py-2 transition-colors hover:bg-gray-800 ${focusRing}`}
+                >
+                  <span className="block text-sm font-medium text-white">
+                    {item.title}
+                  </span>
+                  <span className="block text-xs text-gray-400">
+                    {item.description}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -137,15 +143,25 @@ export default function Navbar() {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const mobilePanelRef = useRef(null);
 
   const scrollTo = (id) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
     }
     setActiveDropdown(null);
     setMobileOpen(false);
   };
+
+  useBodyScrollLock(mobileOpen);
+  useEscapeKey(mobileOpen || activeDropdown !== null, () => {
+    if (mobileOpen) setMobileOpen(false);
+    else setActiveDropdown(null);
+  });
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -158,6 +174,36 @@ export default function Navbar() {
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const panel = mobilePanelRef.current;
+    if (!panel) return;
+
+    const focusables = panel.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    first?.focus();
+
+    function trap(event) {
+      if (event.key !== "Tab" || focusables.length === 0) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+
+    panel.addEventListener("keydown", trap);
+    return () => {
+      panel.removeEventListener("keydown", trap);
+      menuButtonRef.current?.focus();
+    };
+  }, [mobileOpen]);
+
   function toggleDropdown(id) {
     setActiveDropdown((prev) => (prev === id ? null : id));
   }
@@ -167,15 +213,19 @@ export default function Navbar() {
       <nav
         ref={navRef}
         className="relative z-50 flex items-center justify-between px-4 py-5 md:px-8"
+        aria-label="Primary"
       >
         <a
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({
+              top: 0,
+              behavior: prefersReducedMotion() ? "auto" : "smooth",
+            });
             setMobileOpen(false);
           }}
-          className="flex items-center gap-2"
+          className={`flex items-center gap-2 ${focusRing}`}
         >
           <LogoIcon />
           <span className="text-lg font-medium text-white">Routiq</span>
@@ -209,16 +259,19 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => scrollTo("contact")}
-            className="text-sm font-semibold text-white transition-opacity hover:opacity-70"
+            className={`text-sm font-semibold text-white transition-opacity hover:opacity-70 ${focusRing}`}
           >
             Contact
           </button>
         </div>
 
         <button
+          ref={menuButtonRef}
           type="button"
-          className="p-2 text-white md:hidden"
+          className={`p-2 text-white md:hidden ${focusRing}`}
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
         >
           {mobileOpen ? (
@@ -256,7 +309,14 @@ export default function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 bg-black md:hidden">
+        <div
+          id="mobile-menu"
+          ref={mobilePanelRef}
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 bg-black md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+        >
           {mobileLinks.map((link) => (
             <button
               key={link.label}
@@ -268,7 +328,7 @@ export default function Navbar() {
                   setMobileOpen(false);
                 }
               }}
-              className="text-2xl font-normal text-white transition-colors hover:text-gray-400"
+              className={`min-h-11 px-4 text-2xl font-normal text-white transition-colors hover:text-gray-400 ${focusRing}`}
             >
               {link.label}
             </button>

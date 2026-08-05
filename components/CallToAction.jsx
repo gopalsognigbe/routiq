@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion, usePrefersReducedMotion } from "@/lib/motion";
 
 const transactions = [
   { id: "TRK-8821...F3c", label: "Paris, FR → Lagos, NG · 2.4T" },
@@ -12,11 +13,28 @@ const transactions = [
 ];
 
 export default function CallToAction() {
+  const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const [txIndex, setTxIndex] = useState(0);
   const [txVisible, setTxVisible] = useState(true);
+  const [inView, setInView] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
     const cycle = setInterval(() => {
       setTxVisible(false);
 
@@ -27,17 +45,22 @@ export default function CallToAction() {
     }, 3000);
 
     return () => clearInterval(cycle);
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (reducedMotion || !inView) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     let animationId;
     let rotation = 0;
+    let running = true;
+
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const POINT_COUNT = isMobile ? 280 : 600;
 
     const resize = () => {
       canvas.width = canvas.offsetWidth;
@@ -46,7 +69,6 @@ export default function CallToAction() {
     resize();
     window.addEventListener("resize", resize);
 
-    const POINT_COUNT = 600;
     const points = [];
 
     for (let i = 0; i < POINT_COUNT; i++) {
@@ -79,6 +101,7 @@ export default function CallToAction() {
     };
 
     const animate = () => {
+      if (!running) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       rotation += 0.003;
 
@@ -126,19 +149,22 @@ export default function CallToAction() {
     animate();
 
     return () => {
+      running = false;
       cancelAnimationFrame(animationId);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [inView, reducedMotion]);
 
   return (
     <section
+      ref={sectionRef}
       className="relative overflow-hidden bg-black"
       style={{ minHeight: "100vh" }}
     >
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full opacity-50 md:opacity-[0.85]"
+        aria-hidden="true"
       />
 
       <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 text-center md:px-8 lg:px-16">
@@ -152,21 +178,28 @@ export default function CallToAction() {
           type="button"
           onClick={() => {
             const el = document.getElementById("contact-form");
-            el?.scrollIntoView({ behavior: "smooth" });
+            el?.scrollIntoView({
+              behavior: prefersReducedMotion() ? "auto" : "smooth",
+            });
             el?.focus();
           }}
-          className="mb-24 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition-all duration-200 hover:scale-105 hover:bg-gray-100 md:px-8 md:py-4 md:text-base"
+          className="mb-24 min-h-11 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition-all duration-200 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:hover:scale-105 md:px-8 md:py-4 md:text-base"
         >
           Connect with us
         </button>
 
         <div
           className="min-w-0 rounded-full border border-zinc-700/50 bg-zinc-800/70 px-4 py-2 text-center backdrop-blur-md md:min-w-72 md:px-6 md:py-3"
-          style={{
-            opacity: txVisible ? 1 : 0,
-            transform: txVisible ? "translateY(0)" : "translateY(4px)",
-            transition: "opacity 0.5s ease, transform 0.5s ease",
-          }}
+          style={
+            reducedMotion
+              ? undefined
+              : {
+                  opacity: txVisible ? 1 : 0,
+                  transform: txVisible ? "translateY(0)" : "translateY(4px)",
+                  transition: "opacity 0.5s ease, transform 0.5s ease",
+                }
+          }
+          aria-live="polite"
         >
           <p className="mb-0.5 font-mono text-xs tracking-wide text-gray-400">
             {transactions[txIndex].id}

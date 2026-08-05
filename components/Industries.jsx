@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { handleLearnMore } from "@/lib/navigation";
+import { usePrefersReducedMotion } from "@/lib/motion";
 
 const industries = [
   {
@@ -87,11 +88,15 @@ const industries = [
   },
 ];
 
-const useCountUp = (target, duration = 2000, startCounting) => {
+const useCountUp = (target, duration = 2000, startCounting, reducedMotion) => {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (!startCounting) return;
+    if (reducedMotion) {
+      setCount(target);
+      return;
+    }
 
     let startTime = null;
     const startValue = 0;
@@ -112,13 +117,20 @@ const useCountUp = (target, duration = 2000, startCounting) => {
     };
 
     requestAnimationFrame(animate);
-  }, [startCounting, target, duration]);
+  }, [startCounting, target, duration, reducedMotion]);
 
   return count;
 };
 
-function StatNumber({ value, prefix, suffix, hasStarted, duration = 2000 }) {
-  const count = useCountUp(value, duration, hasStarted);
+function StatNumber({
+  value,
+  prefix,
+  suffix,
+  hasStarted,
+  duration = 2000,
+  reducedMotion,
+}) {
+  const count = useCountUp(value, duration, hasStarted, reducedMotion);
 
   return (
     <p className="mb-2 text-5xl font-normal leading-none text-white md:text-6xl lg:text-7xl">
@@ -132,6 +144,7 @@ function StatNumber({ value, prefix, suffix, hasStarted, duration = 2000 }) {
 export default function Industries() {
   const sectionRef = useRef(null);
   const [hasStarted, setHasStarted] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -192,8 +205,9 @@ export default function Industries() {
                   suffix={item.statSuffix}
                   hasStarted={hasStarted}
                   duration={2000}
+                  reducedMotion={reducedMotion}
                 />
-                <p className="mb-8 text-xs uppercase tracking-wider text-gray-500">
+                <p className="mb-8 text-xs uppercase tracking-wider text-gray-400">
                   {item.statLabel}
                 </p>
               </div>

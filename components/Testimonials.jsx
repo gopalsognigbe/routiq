@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/lib/motion";
 
 const testimonials = [
   {
@@ -29,26 +30,26 @@ const testimonials = [
   },
 ];
 
-function VideoCard({ data, index, active, setActive }) {
+function VideoCard({ data, index, active, setActive, reducedMotion }) {
   const videoRef = useRef(null);
   const isActive = index === active;
 
   useEffect(() => {
     if (!videoRef.current) return;
 
-    if (isActive) {
+    if (isActive && !reducedMotion) {
       videoRef.current.play().catch(() => {});
     } else {
       videoRef.current.pause();
-      videoRef.current.currentTime = 0;
+      if (!isActive) videoRef.current.currentTime = 0;
     }
-  }, [isActive]);
+  }, [isActive, reducedMotion]);
 
   return (
     <div
-      className={`relative h-64 cursor-pointer overflow-hidden rounded-2xl transition-all duration-700 ease-in-out md:h-[520px] md:rounded-3xl ${
-        isActive ? "h-80 md:flex-[3]" : "md:flex-[1]"
-      }`}
+      className={`relative h-64 cursor-pointer overflow-hidden rounded-2xl md:h-[520px] md:rounded-3xl ${
+        reducedMotion ? "" : "transition-all duration-700 ease-in-out"
+      } ${isActive ? "h-80 md:flex-[3]" : "md:flex-[1]"}`}
       onClick={() => setActive(index)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -59,6 +60,7 @@ function VideoCard({ data, index, active, setActive }) {
       role="button"
       tabIndex={0}
       aria-pressed={isActive}
+      aria-label={`Testimonial from ${data.name}, ${data.title}`}
     >
       <video
         ref={videoRef}
@@ -68,9 +70,12 @@ function VideoCard({ data, index, active, setActive }) {
         muted
         playsInline
         preload="metadata"
-        className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700"
+        aria-hidden="true"
+        className={`absolute inset-0 h-full w-full object-cover object-top ${
+          reducedMotion ? "" : "transition-transform duration-700"
+        }`}
         style={{
-          transform: isActive ? "scale(1)" : "scale(1.05)",
+          transform: isActive || reducedMotion ? "scale(1)" : "scale(1.05)",
         }}
       />
 
@@ -100,15 +105,17 @@ function VideoCard({ data, index, active, setActive }) {
       )}
 
       {isActive && (
-        <div className="absolute bottom-5 left-5 transition-opacity duration-500">
-          <p className="text-xs font-semibold text-white md:text-sm">{data.name}</p>
+        <div className="absolute bottom-5 left-5">
+          <p className="text-xs font-semibold text-white md:text-sm">
+            {data.name}
+          </p>
           <p className="mt-0.5 text-xs text-gray-300">{data.title}</p>
         </div>
       )}
 
       <div className="absolute bottom-5 right-5">
         <span
-          className={`font-medium text-white opacity-80 transition-all duration-500 ${
+          className={`font-medium text-white opacity-80 ${
             isActive ? "text-sm" : "text-xs"
           }`}
         >
@@ -121,6 +128,7 @@ function VideoCard({ data, index, active, setActive }) {
 
 export default function Testimonials() {
   const [active, setActive] = useState(0);
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <section className="bg-black px-4 py-12 md:px-8 md:py-24 lg:px-16">
@@ -141,6 +149,7 @@ export default function Testimonials() {
               index={index}
               active={active}
               setActive={setActive}
+              reducedMotion={reducedMotion}
             />
           ))}
         </div>

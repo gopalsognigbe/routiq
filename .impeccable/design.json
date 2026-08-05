@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-05T13:30:00.000Z",
+  "title": "Design System: Routiq",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Void Black", "canonical": "#000000" },
+      "surface": { "role": "neutral", "displayName": "Deep Zinc", "canonical": "#09090b" },
+      "surface-elevated": { "role": "neutral", "displayName": "Panel Zinc", "canonical": "#18181b" },
+      "surface-card": { "role": "neutral", "displayName": "Card Zinc", "canonical": "#27272a" },
+      "text-primary": { "role": "primary", "displayName": "Signal White", "canonical": "#ffffff" },
+      "text-secondary": { "role": "neutral", "displayName": "Secondary Mist", "canonical": "#9ca3af" },
+      "action": { "role": "primary", "displayName": "Signal White", "canonical": "#ffffff" },
+      "action-text": { "role": "neutral", "displayName": "Action Ink", "canonical": "#000000" },
+      "focus": { "role": "primary", "displayName": "Focus Ring White", "canonical": "#ffffff" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero H1 only." },
+      "headline": { "displayName": "Headline", "purpose": "Section H2s." },
+      "title": { "displayName": "Title", "purpose": "Solution block titles." },
+      "body": { "displayName": "Body", "purpose": "Supporting paragraphs." },
+      "label": { "displayName": "Label", "purpose": "Form labels, nav, meta." }
+    },
+    "shadows": [
+      {
+        "name": "dropdown",
+        "value": "0 20px 25px -5px rgba(0,0,0,0.4)",
+        "purpose": "Nav dropdown float only; surfaces stay flat otherwise."
+      }
+    ],
+    "motion": [
+      {
+        "name": "marquee",
+        "value": "30s linear infinite",
+        "purpose": "Logo strip; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "state",
+        "value": "200ms ease",
+        "purpose": "Hover/focus state changes."
+      }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "White pill CTA for Connect / Send actions.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Connect with us</button>",
+      "css": ".ds-btn-primary { background: #fff; color: #000; border: none; border-radius: 9999px; padding: 12px 20px; min-height: 44px; font: 500 14px Inter, sans-serif; cursor: pointer; } .ds-btn-primary:hover { background: #e5e7eb; } .ds-btn-primary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Dark contact form field with visible label.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Work email</span><input class=\"ds-input\" type=\"email\" placeholder=\"your@company.com\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; font-family: Inter, sans-serif; } .ds-field-label { color: #d1d5db; font-size: 14px; font-weight: 500; } .ds-input { background: #27272a; color: #fff; border: 1px solid #3f3f46; border-radius: 12px; padding: 12px 16px; font-size: 14px; } .ds-input::placeholder { color: #9ca3af; } .ds-input:focus { outline: none; border-color: #71717a; box-shadow: 0 0 0 2px #09090b, 0 0 0 4px rgba(255,255,255,0.8); }"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Zinc elevated panel for stats and solution blocks.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\">Track</p><p class=\"ds-card-body\">Crystal-clear visibility on every shipment.</p></div>",
+      "css": ".ds-card { background: #18181b; color: #fff; border-radius: 24px; padding: 24px; font-family: Inter, sans-serif; } .ds-card-title { font-size: 24px; font-weight: 400; margin: 0 0 16px; } .ds-card-body { color: #9ca3af; font-size: 14px; line-height: 1.6; margin: 0; max-width: 20rem; }"
+    },
+    {
+      "name": "Announcement Chip",
+      "kind": "chip",
+      "refersTo": "button-primary",
+      "description": "Hero news pill opening the Series A modal.",
+      "html": "<button class=\"ds-chip\" type=\"button\">Routiq raises $45M Series A →</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 8px; background: rgba(17,24,39,0.8); color: #d1d5db; border: 1px solid #1f2937; border-radius: 9999px; padding: 6px 12px; font: 400 12px Inter, sans-serif; cursor: pointer; } .ds-chip:hover { border-color: #374151; color: #fff; } .ds-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Night Control Tower",
+    "overview": "Routiq’s marketing surface is a dark, high-contrast control environment: black canvas, zinc elevated panels, and white primary actions. The personality is confident B2B product English — spare, operational, and conversion-oriented rather than playful. Depth comes from tonal layering (black → zinc-950 → zinc-900 → zinc-800), not decorative shadows. Motion is purposeful (marquee, count-up, globe, solution demos) and must respect prefers-reduced-motion.",
+    "keyCharacteristics": [
+      "Near-black canvas with zinc surface elevation",
+      "White primary CTAs as the only high-emphasis action color",
+      "Inter as the single type family across display → body",
+      "Soft rounded rectangles and full-pill CTAs",
+      "Responsive section padding: px-4 md:px-8 lg:px-16"
+    ],
+    "rules": [
+      {
+        "name": "The White Action Rule",
+        "body": "White is reserved for primary conversion controls and focus. Do not scatter white fills as decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Mist Rule",
+        "body": "Secondary text on dark surfaces uses gray-400 or lighter (≥4.5:1). Never gray-600 for content.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Keep conversion CTAs white-on-black and obvious",
+      "Preserve Track / Ship / Route / Deliver as the capability language",
+      "Honor prefers-reduced-motion for marquee, canvas, count-ups, and video autoplay",
+      "Use gray-400+ for secondary text on dark surfaces"
+    ],
+    "donts": [
+      "Invent additional brand accents (no purple/indigo SaaS defaults)",
+      "Use placeholder-only form fields without labels",
+      "Leave closed menus in the tab order",
+      "Fabricate new customers, metrics, or funding claims beyond confirmed product evidence"
+    ]
+  }
+}

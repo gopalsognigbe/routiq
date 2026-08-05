@@ -57,7 +57,7 @@ function TrackNotification() {
         >
           {trackStatus === "transit" ? (
             <svg
-              className="h-5 w-5 animate-spin text-blue-400"
+              className="h-5 w-5 text-blue-400 motion-safe:animate-spin"
               viewBox="0 0 24 24"
               fill="none"
               aria-hidden="true"
@@ -209,7 +209,7 @@ function ShipBookingCard() {
               </span>
             ) : (
               <svg
-                className="h-4 w-4 animate-spin"
+                className="h-4 w-4 motion-safe:animate-spin"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { usePrefersReducedMotion } from "@/lib/motion";
 
 const stats = [
   {
@@ -27,11 +28,15 @@ const stats = [
   },
 ];
 
-const useCountUp = (target, duration = 2000, started) => {
+const useCountUp = (target, duration = 2000, started, reducedMotion) => {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (!started) return;
+    if (reducedMotion) {
+      setCount(target);
+      return;
+    }
     let startTime = null;
 
     const animate = (currentTime) => {
@@ -45,21 +50,31 @@ const useCountUp = (target, duration = 2000, started) => {
       }
     };
     requestAnimationFrame(animate);
-  }, [started, target, duration]);
+  }, [started, target, duration, reducedMotion]);
 
   return count;
 };
 
-function StatNumber({ value, prefix, suffix, duration, started, decimal }) {
-  const count = useCountUp(value, duration, started);
-
+function StatNumber({
+  value,
+  prefix,
+  suffix,
+  duration,
+  started,
+  decimal,
+  reducedMotion,
+}) {
+  const count = useCountUp(value, duration, started, reducedMotion);
   const display = decimal ? (count / 100).toFixed(2) : count;
 
   return (
-    <p className="mb-3 text-4xl font-normal leading-none text-white md:text-5xl lg:text-6xl">
-      {prefix}
-      {display}
-      {suffix}
+    <p className="grid w-full grid-cols-[1fr_auto_1fr] items-baseline text-4xl font-normal leading-none text-white md:text-5xl lg:text-6xl">
+      <span className="text-right tabular-nums">{prefix}</span>
+      <span className="px-1 tabular-nums">
+        {display}
+        {suffix}
+      </span>
+      <span aria-hidden="true" />
     </p>
   );
 }
@@ -67,6 +82,7 @@ function StatNumber({ value, prefix, suffix, duration, started, decimal }) {
 export default function Stats() {
   const sectionRef = useRef(null);
   const [started, setStarted] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -99,21 +115,26 @@ export default function Stats() {
           businesses, across 150+ countries.
         </p>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3 md:items-stretch">
           {stats.map((item) => (
             <div
               key={item.label}
-              className="rounded-2xl bg-zinc-800 p-6 text-center md:p-10"
+              className="grid min-h-40 grid-rows-[1fr_auto] gap-3 rounded-2xl bg-zinc-800 p-6 text-center md:min-h-48 md:p-10"
             >
-              <StatNumber
-                value={item.value}
-                prefix={item.prefix}
-                suffix={item.suffix}
-                duration={item.duration}
-                started={started}
-                decimal={item.decimal}
-              />
-              <p className="text-sm font-normal text-gray-400">{item.label}</p>
+              <div className="flex items-center justify-center">
+                <StatNumber
+                  value={item.value}
+                  prefix={item.prefix}
+                  suffix={item.suffix}
+                  duration={item.duration}
+                  started={started}
+                  decimal={item.decimal}
+                  reducedMotion={reducedMotion}
+                />
+              </div>
+              <p className="min-h-10 text-sm font-normal leading-snug text-gray-400">
+                {item.label}
+              </p>
             </div>
           ))}
         </div>
